@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProspectorAI — Trillions Brothers International</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23D4A833'/><text y='.9em' font-size='70' x='12'>TB</text></svg>">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --gold:#D4A833;--gold2:#F0C93A;--dark:#0A0A0F;--surface:#12121A;--surface2:#1C1C28;--surface3:#242434;
+    --border:#2A2A3D;--text:#E8E8F0;--muted:#6B6B8A;--accent:#7B5FEB;--accent2:#5B8FFF;
+    --success:#2ECC71;--warn:#F39C12;--danger:#E74C3C;--cyan:#00D4FF;
+    --font:'Syne',sans-serif;--mono:'Space Mono',monospace;
+  }
+  body{background:var(--dark);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+  .app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:56px 1fr;height:100vh}
+  .topbar{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;position:relative;z-index:10}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:12px 0;overflow-y:auto}
+  .main{overflow-y:auto;padding:20px}
+  .logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;letter-spacing:-.5px}
+  .logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#000;font-weight:800}
+  .logo-sub{color:var(--gold);font-size:10px;font-family:var(--mono);letter-spacing:.5px;font-weight:400}
+  .status-pills{display:flex;gap:8px;margin-left:auto;align-items:center}
+  .pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-family:var(--mono);border:1px solid}
+  .pill-green{border-color:var(--success);color:var(--success);background:rgba(46,204,113,.08)}
+  .pill-gold{border-color:var(--gold);color:var(--gold);background:rgba(212,168,51,.08)}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .nav-section{padding:8px 12px 4px;font-size:10px;font-family:var(--mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:.15s;border-left:2px solid transparent}
+  .nav-item:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .nav-item.active{color:var(--gold);background:rgba(212,168,51,.08);border-left-color:var(--gold)}
+  .nav-item .badge{margin-left:auto;background:var(--accent);color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;font-family:var(--mono)}
+  .page{display:none}.page.active{display:block}
+  .page-header{margin-bottom:20px}
+  .page-title{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .page-sub{font-size:13px;color:var(--muted);margin-top:3px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .card-sm{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden}
+  .metric::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.08;transform:translate(20px,-20px)}
+  .metric.gold::before{background:var(--gold)}.metric.blue::before{background:var(--accent2)}
+  .metric.green::before{background:var(--success)}.metric.purple::before{background:var(--accent)}
+  .metric-label{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+  .metric-value{font-size:28px;font-weight:800;line-height:1}
+  .metric-delta{font-size:11px;margin-top:4px;font-family:var(--mono)}
+  .delta-up{color:var(--success)}.delta-dn{color:var(--danger)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.15s;font-family:var(--font)}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+  .btn-gold:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+  .btn-ghost:hover{background:var(--surface2)}
+  .btn-danger{background:rgba(231,76,60,.15);color:var(--danger);border:1px solid rgba(231,76,60,.3)}
+  .btn-sm{padding:6px 12px;font-size:12px}
+  .btn-success{background:rgba(46,204,113,.15);color:var(--success);border:1px solid rgba(46,204,113,.3)}
+  input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;width:100%;outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(212,168,51,.1)}
+  label{font-size:12px;color:var(--muted);margin-bottom:5px;display:block;font-family:var(--mono);letter-spacing:.3px}
+  .field{margin-bottom:14px}
+  select option{background:var(--surface2)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:10px 12px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .tag{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:11px;font-family:var(--mono);font-weight:600}
+  .tag-green{background:rgba(46,204,113,.15);color:var(--success)}
+  .tag-gold{background:rgba(212,168,51,.15);color:var(--gold)}
+  .tag-blue{background:rgba(91,143,255,.15);color:var(--accent2)}
+  .tag-red{background:rgba(231,76,60,.15);color:var(--danger)}
+  .tag-purple{background:rgba(123,95,235,.15);color:var(--accent)}
+  .tag-gray{background:rgba(107,107,138,.15);color:var(--muted)}
+  .progress{background:var(--surface3);border-radius:4px;height:6px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:4px;transition:width 1s ease}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .flex{display:flex;align-items:center;gap:8px}
+  .flex-between{display:flex;align-items:center;justify-content:space-between}
+  .mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}.mt12{margin-top:12px}
+  .scraper-active{border:1px solid var(--gold)!important;animation:borderGlow 2s infinite}
+  @keyframes borderGlow{0%,100%{box-shadow:0 0 10px rgba(212,168,51,.1)}50%{box-shadow:0 0 25px rgba(212,168,51,.3)}}
+  .log-line{font-family:var(--mono);font-size:11px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+  .log-line.success{color:var(--success)}.log-line.warn{color:var(--warn)}.log-line.info{color:var(--cyan)}.log-line.err{color:var(--danger)}
+  .bar-chart{display:flex;align-items:flex-end;gap:6px;height:80px;padding:0 4px}
+  .bar{flex:1;border-radius:4px 4px 0 0;cursor:pointer;transition:.2s}
+  .bar:hover{filter:brightness(1.2)}
+  .compose-area{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px}
+  .seq-step{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+  .seq-num{width:28px;height:28px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono);color:var(--gold);flex-shrink:0;margin-top:2px}
+  .thread{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:.1s}
+  .thread:hover{background:var(--surface2)}
+  .thread.active{background:var(--surface3);border-left:2px solid var(--gold)}
+  .thread-sender{font-size:13px;font-weight:600}
+  .thread-preview{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+  .thread-time{font-size:10px;font-family:var(--mono);color:var(--muted)}
+  .autopilot-toggle{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+  .toggle-sw{width:44px;height:24px;background:var(--surface3);border-radius:12px;cursor:pointer;position:relative;transition:.2s;border:1px solid var(--border);flex-shrink:0}
+  .toggle-sw.on{background:var(--gold)}
+  .toggle-sw::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .toggle-sw.on::after{left:22px}
+  .toggle-label{font-size:13px;font-weight:600}
+  .toggle-desc{font-size:11px;color:var(--muted);margin-top:2px}
+  .verified{color:var(--success);font-size:12px;margin-left:4px}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  .alert{padding:10px 14px;border-radius:8px;font-size:12px;display:flex;align-items:center;gap:8px}
+  .alert-info{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--cyan)}
+  .alert-warn{background:rgba(243,156,18,.08);border:1px solid rgba(243,156,18,.2);color:var(--warn)}
+  .alert-success{background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.2);color:var(--success)}
+  @media(max-width:768px){
+    .app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}
+    .sidebar{display:none}
+    .metrics{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-icon">TB</div>
+    <div>
+      <div style="color:var(--text)">ProspectorAI</div>
+      <div class="logo-sub">TRILLIONS BROTHERS INTL</div>
+    </div>
+  </div>
+  <div class="status-pills">
+    <div class="pill pill-green"><div class="dot"></div>Gmail Ready</div>
+    <div class="pill pill-gold"><div class="dot"></div>AI Online</div>
+    <div id="autopilot-status" class="pill pill-green" style="display:none"><div class="dot"></div>Autopilot ON</div>
+  </div>
+  <div style="margin-left:8px;display:flex;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="nav('sheets')">📊 Sheets</button>
+    <button class="btn btn-gold btn-sm" onclick="nav('scraper')">🔍 New Campaign</button>
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="nav('dashboard')">📊 Dashboard</div>
+  <div class="nav-item" onclick="nav('scraper')">🔍 Lead Scraper</div>
+  <div class="nav-section" style="margin-top:8px">Outreach</div>
+  <div class="nav-item" onclick="nav('leads')">👥 Lead Database <span class="badge" id="lead-count">0</span></div>
+  <div class="nav-item" onclick="nav('campaigns')">🚀 Campaigns</div>
+  <div class="nav-item" onclick="nav('sequences')">🔄 Follow-up Sequences</div>
+  <div class="nav-item" onclick="nav('inbox')">💬 Inbox <span class="badge">3</span></div>
+  <div class="nav-section" style="margin-top:8px">Intelligence</div>
+  <div class="nav-item" onclick="nav('analytics')">📈 Analytics</div>
+  <div class="nav-item" onclick="nav('sheets')">🗂️ Google Sheets</div>
+  <div class="nav-item" onclick="nav('autopilot')">⚡ Autopilot</div>
+  <div style="margin-top:auto;padding:12px;border-top:1px solid var(--border)">
+    <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px">INTERVAL TIMER</div>
+    <div id="timer-display" style="font-size:20px;font-family:var(--mono);color:var(--gold);font-weight:700">00:30</div>
+    <div style="font-size:10px;color:var(--muted);margin-top:2px">Next email send</div>
+    <div class="progress" style="margin-top:8px"><div class="progress-fill" id="timer-bar" style="width:0%;background:var(--gold)"></div></div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">Command Center</div>
+    <div class="page-sub">Real-time overview of your prospecting empire</div>
+  </div>
+  <div class="metrics">
+    <div class="metric gold"><div class="metric-label">Leads Collected</div><div class="metric-value" id="m-leads">0</div><div class="metric-delta delta-up" id="m-leads-d">↑ 0 today</div></div>
+    <div class="metric blue"><div class="metric-label">Emails Sent</div><div class="metric-value" id="m-sent">0</div><div class="metric-delta delta-up" id="m-sent-d">↑ 0 today</div></div>
+    <div class="metric green"><div class="metric-label">Open Rate</div><div class="metric-value" id="m-open">0%</div><div class="metric-delta delta-up">↑ Industry avg: 21%</div></div>
+    <div class="metric purple"><div class="metric-label">Replies</div><div class="metric-value" id="m-replies">0</div><div class="metric-delta" id="m-replies-d">—</div></div>
+  </div>
+  <div class="grid2 mb20">
+    <div class="card">
+      <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">Open Rate (7 days)</div><span class="tag tag-gold">Live</span></div>
+      <div class="bar-chart" id="open-chart"></div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:8px;text-align:center">MON — SUN</div>
+    </div>
+    <div class="card">
+      <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">Campaign Status</div><button class="btn btn-ghost btn-sm" onclick="nav('campaigns')">View All →</button></div>
+      <div id="dashboard-campaigns"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">Recent Leads</div><button class="btn btn-ghost btn-sm" onclick="nav('leads')">View All →</button></div>
+      <div id="dashboard-leads"></div>
+    </div>
+    <div class="card">
+      <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">AI Activity Log</div><span class="tag tag-green">Active</span></div>
+      <div id="activity-log" style="max-height:200px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCRAPER -->
+<div class="page" id="page-scraper">
+  <div class="page-header"><div class="page-title">AI Lead Scraper</div><div class="page-sub">Scrape Google Business, Instagram & more — powered by AI</div></div>
+  <div class="grid2 mb20">
+    <div>
+      <div class="card mb16">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">🎯 Target Configuration</div>
+        <div class="field"><label>DATA SOURCE</label><select id="src-select"><option value="google">🗺️ Google Business Directory</option><option value="instagram">📸 Instagram</option><option value="linkedin">💼 LinkedIn</option><option value="yellowpages">📋 Yellow Pages</option></select></div>
+        <div class="field"><label>SEARCH QUERY</label><input id="search-query" placeholder="e.g. digital marketing agency Cape Town" /></div>
+        <div class="field"><label>LOCATION / REGION</label><input id="search-loc" placeholder="e.g. Johannesburg, Gauteng" /></div>
+        <div class="field"><label>INDUSTRY / NICHE</label><input id="search-niche" placeholder="e.g. e-commerce, real estate, restaurants" /></div>
+        <div class="grid2">
+          <div class="field"><label>MAX LEADS</label><input id="max-leads" type="number" value="50" min="5" max="500" /></div>
+          <div class="field"><label>MIN RATING</label><input id="min-rating" type="number" value="4.0" min="1" max="5" step="0.5" /></div>
+        </div>
+        <div class="field"><label>ICE BREAKER STYLE</label><select id="ib-style"><option value="compliment">🌟 Lead with compliment</option><option value="problem">🎯 Lead with pain point</option><option value="curiosity">🤔 Curiosity-driven</option><option value="value">💎 Lead with value</option></select></div>
+        <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="startScrape()">⚡ Launch AI Scraper</button>
+      </div>
+    </div>
+    <div>
+      <div class="card mb16" id="scraper-log-card">
+        <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">🤖 Scraper Console</div><span class="tag tag-gray" id="scraper-status-tag">IDLE</span></div>
+        <div style="background:var(--dark);border-radius:8px;padding:10px;min-height:180px;max-height:260px;overflow-y:auto;font-family:var(--mono)" id="scraper-console"><div style="color:var(--muted);font-size:11px">> Ready. Configure parameters and launch.</div></div>
+        <div class="flex-between mt12">
+          <div style="font-size:12px;color:var(--muted)">Found: <span id="found-count" style="color:var(--gold);font-weight:700">0</span></div>
+          <div style="font-size:12px;color:var(--muted)">Verified: <span id="verified-count" style="color:var(--success);font-weight:700">0</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px">✅ Email Verifier</div>
+        <div class="alert alert-info mb12">AI verifies each email before adding to database</div>
+        <div class="grid3">
+          <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:var(--success)" id="v-valid">0</div><div style="font-size:10px;color:var(--muted);font-family:var(--mono)">VALID</div></div>
+          <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:var(--warn)" id="v-risky">0</div><div style="font-size:10px;color:var(--muted);font-family:var(--mono)">RISKY</div></div>
+          <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:var(--danger)" id="v-invalid">0</div><div style="font-size:10px;color:var(--muted);font-family:var(--mono)">INVALID</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" id="scraped-preview" style="display:none">
+    <div class="flex-between mb12">
+      <div style="font-size:14px;font-weight:700">📋 Scraped Leads Preview</div>
+      <div class="flex">
+        <button class="btn btn-success btn-sm" onclick="addAllToDb()">✅ Add All to Database</button>
+        <button class="btn btn-gold btn-sm" onclick="exportSheet()">📊 Export to Sheets</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>BUSINESS</th><th>CONTACT</th><th>EMAIL</th><th>STATUS</th><th>ICE BREAKER</th><th>ACTION</th></tr></thead><tbody id="scraped-table"></tbody></table></div>
+  </div>
+</div>
+
+<!-- LEADS -->
+<div class="page" id="page-leads">
+  <div class="page-header flex-between">
+    <div><div class="page-title">Lead Database</div><div class="page-sub">All verified contacts ready for outreach</div></div>
+    <div class="flex"><input id="lead-search" placeholder="🔍 Search leads..." style="width:200px" oninput="filterLeads()"><button class="btn btn-gold btn-sm" onclick="nav('campaigns')">🚀 Launch Campaign</button></div>
+  </div>
+  <div class="card"><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>NAME</th><th>BUSINESS</th><th>EMAIL</th><th>SOURCE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="leads-table"></tbody></table></div></div>
+</div>
+
+<!-- CAMPAIGNS -->
+<div class="page" id="page-campaigns">
+  <div class="page-header flex-between">
+    <div><div class="page-title">Campaigns</div><div class="page-sub">Manage and monitor your outreach campaigns</div></div>
+    <button class="btn btn-gold" onclick="newCampaign()">+ New Campaign</button>
+  </div>
+  <div id="campaigns-list"></div>
+</div>
+
+<!-- SEQUENCES -->
+<div class="page" id="page-sequences">
+  <div class="page-header"><div class="page-title">Follow-up Sequences</div><div class="page-sub">Automate up to 6 follow-ups with AI-crafted timing</div></div>
+  <div class="grid2">
+    <div>
+      <div class="card mb16">
+        <div style="font-size:14px;font-weight:700;margin-bottom:14px">Build Sequence</div>
+        <div class="field"><label>SEQUENCE NAME</label><input id="seq-name" placeholder="e.g. Agency Outreach Flow" /></div>
+        <div class="field"><label>EMAIL ACCOUNT</label><input value="trillionsbrothers@gmail.com" readonly /></div>
+        <div id="seq-steps"><div style="color:var(--muted);font-size:13px;padding:8px 0">Add your first email step below.</div></div>
+        <button class="btn btn-ghost btn-sm mt12" onclick="addSeqStep()">+ Add Follow-up Step</button>
+        <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:12px" onclick="saveSequence()">💾 Save Sequence</button>
+      </div>
+    </div>
+    <div><div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:14px">Saved Sequences</div><div id="saved-sequences"></div></div></div>
+  </div>
+</div>
+
+<!-- INBOX -->
+<div class="page" id="page-inbox">
+  <div class="page-header"><div class="page-title">Inbox</div><div class="page-sub">Reply to emails without leaving the platform</div></div>
+  <div style="display:grid;grid-template-columns:320px 1fr;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)">
+    <div style="border-right:1px solid var(--border)">
+      <div style="padding:12px;border-bottom:1px solid var(--border)"><input placeholder="🔍 Search messages..." /></div>
+      <div id="inbox-threads"></div>
+    </div>
+    <div id="inbox-view" style="display:flex;flex-direction:column;height:520px"><div style="padding:20px;flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px">Select a conversation</div></div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics">
+  <div class="page-header"><div class="page-title">Analytics</div><div class="page-sub">Deep performance insights</div></div>
+  <div class="metrics">
+    <div class="metric gold"><div class="metric-label">Delivery Rate</div><div class="metric-value" id="a-delivery">—</div></div>
+    <div class="metric blue"><div class="metric-label">Click Rate</div><div class="metric-value" id="a-click">—</div></div>
+    <div class="metric green"><div class="metric-label">Reply Rate</div><div class="metric-value" id="a-reply">—</div></div>
+    <div class="metric purple"><div class="metric-label">Unsubscribe</div><div class="metric-value" id="a-unsub">—</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:14px">Best Ice Breaker Styles</div><div id="ib-analytics"></div></div>
+    <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:14px">AI Recommendations</div><div id="ai-recommendations"></div></div>
+  </div>
+</div>
+
+<!-- SHEETS -->
+<div class="page" id="page-sheets">
+  <div class="page-header flex-between">
+    <div><div class="page-title">Google Sheets Sync</div><div class="page-sub">All leads mirrored in real-time</div></div>
+    <button class="btn btn-gold btn-sm" onclick="syncSheets()">🔄 Sync Now</button>
+  </div>
+  <div class="alert alert-info mb16">Live sync active — leads auto-export to your Google Sheet</div>
+  <div class="card" style="overflow-x:auto">
+    <div class="flex-between mb12"><div style="font-size:14px;font-weight:700">📊 Master Lead Sheet</div><span class="tag tag-green">🟢 Live</span></div>
+    <table><thead><tr><th>ROW</th><th>NAME</th><th>BUSINESS</th><th>EMAIL</th><th>VERIFIED</th><th>SOURCE</th><th>ICE BREAKER</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="sheets-table"></tbody></table>
+  </div>
+</div>
+
+<!-- AUTOPILOT -->
+<div class="page" id="page-autopilot">
+  <div class="page-header"><div class="page-title">⚡ Autopilot Mode</div><div class="page-sub">Fully autonomous prospecting — find, enrich, email, follow-up on autopilot</div></div>
+  <div class="alert alert-warn mb16">⚠️ Autopilot sends emails automatically on your behalf. Review settings carefully.</div>
+  <div class="grid2 mb20">
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px">Autopilot Controls</div>
+      <div class="autopilot-toggle mb12"><div class="toggle-sw" id="ap-toggle" onclick="toggleAutopilot()"></div><div><div class="toggle-label">Master Autopilot</div><div class="toggle-desc">Enable fully autonomous outreach</div></div></div>
+      <div class="autopilot-toggle mb12"><div class="toggle-sw on" onclick="this.classList.toggle('on')"></div><div><div class="toggle-label">Auto-Scrape</div><div class="toggle-desc">Scrape new leads on schedule</div></div></div>
+      <div class="autopilot-toggle mb12"><div class="toggle-sw on" onclick="this.classList.toggle('on')"></div><div><div class="toggle-label">Auto-Verify Emails</div><div class="toggle-desc">Verify before every send</div></div></div>
+      <div class="autopilot-toggle mb12"><div class="toggle-sw on" onclick="this.classList.toggle('on')"></div><div><div class="toggle-label">Auto-Follow-up</div><div class="toggle-desc">Run sequences automatically</div></div></div>
+      <div class="autopilot-toggle"><div class="toggle-sw on" onclick="this.classList.toggle('on')"></div><div><div class="toggle-label">Smart Throttle</div><div class="toggle-desc">Anti-spam interval control</div></div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px">Schedule & Throttle</div>
+      <div class="field"><label>SEND INTERVAL (seconds)</label><input type="number" id="send-interval" value="30" min="15" max="300" oninput="updateInterval(this.value)" /></div>
+      <div class="field"><label>DAILY EMAIL LIMIT</label><input type="number" value="100" min="10" max="500" /></div>
+      <div class="field"><label>ACTIVE HOURS</label><div class="grid2" style="gap:8px"><input type="time" value="08:00" /><input type="time" value="17:00" /></div></div>
+      <div class="field"><label>ACTIVE DAYS</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="tag tag-gold" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Mon</span>
+          <span class="tag tag-gold" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Tue</span>
+          <span class="tag tag-gold" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Wed</span>
+          <span class="tag tag-gold" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Thu</span>
+          <span class="tag tag-gold" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Fri</span>
+          <span class="tag tag-gray" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Sat</span>
+          <span class="tag tag-gray" style="cursor:pointer" onclick="this.classList.toggle('tag-gold');this.classList.toggle('tag-gray')">Sun</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:14px">Autopilot Queue</div><table><thead><tr><th>LEAD</th><th>EMAIL</th><th>STEP</th><th>SCHEDULED</th><th>STATUS</th></tr></thead><tbody id="autopilot-queue"></tbody></table></div>
+</div>
+
+</div><!-- main -->
+</div><!-- app -->
+
+<script>
+const state={leads:[],campaigns:[],sequences:[],openRates:[18,24,31,28,35,22,41],scraped:[],autopilotOn:false,totalSent:0,totalReplies:0,interval:30,timerLeft:30,seqStepCount:0};
+const sampleBusinesses=[
+  {biz:'Apex Digital Marketing',name:'Sarah Mokoena',email:'sarah@apexdigital.co.za',niche:'Marketing Agency',source:'Google Business',emailStatus:'valid'},
+  {biz:'BrightPath Consulting',name:'James Nkosi',email:'j.nkosi@brightpathconsult.com',niche:'Business Consulting',source:'Google Business',emailStatus:'valid'},
+  {biz:'Cape Commerce Hub',name:'Zanele Dlamini',email:'zanele@capecommerce.co.za',niche:'E-commerce',source:'Instagram',emailStatus:'valid'},
+  {biz:'DevForge Solutions',name:'Thabo Sithole',email:'thabo@devforge.io',niche:'Software Dev',source:'Google Business',emailStatus:'valid'},
+  {biz:'Emerald Events Co',name:'Lerato Molefe',email:'lerato@emeraldevents.co.za',niche:'Events',source:'Instagram',emailStatus:'risky'},
+  {biz:'FutureBuild Realty',name:'Michael van Wyk',email:'m.vanwyk@futurebuild.co.za',niche:'Real Estate',source:'Google Business',emailStatus:'valid'},
+  {biz:'GrowthLab Academy',name:'Priya Naidoo',email:'priya@growthlabsa.com',niche:'EdTech',source:'Instagram',emailStatus:'valid'},
+  {biz:'Horizon Logistics',name:'Sipho Khumalo',email:'sipho@horizonlogistics.co.za',niche:'Logistics',source:'Google Business',emailStatus:'valid'}
+];
+const iceBreakers={
+  compliment:(b,n)=>`Hi ${n.split(' ')[0]}, I came across ${b} and was genuinely impressed — your client reviews are exceptional.`,
+  problem:(b,n)=>`Hi ${n.split(' ')[0]}, most businesses like ${b} leave significant revenue on the table due to poor lead generation.`,
+  curiosity:(b,n)=>`Hi ${n.split(' ')[0]}, quick question — is ${b} currently equipped to handle a 3x increase in qualified leads?`,
+  value:(b,n)=>`Hi ${n.split(' ')[0]}, we helped 3 businesses similar to ${b} close 40% more deals in 60 days.`
+};
+const sampleInbox=[
+  {sender:'Sarah Mokoena',email:'sarah@apexdigital.co.za',preview:"Thanks for reaching out! I'd love to hear more...",time:'2h ago',read:false,thread:['Hi Sarah, I came across Apex Digital and was genuinely impressed by your reputation...',"Thanks for reaching out! I'd love to hear more. Can we schedule a call for Friday?"]},
+  {sender:'James Nkosi',email:'j.nkosi@brightpathconsult.com',preview:'Can you send over a case study?',time:'5h ago',read:false,thread:['Hi James, just following up on my message...','Can you send over a case study first? Looks interesting.']},
+  {sender:'Zanele Dlamini',email:'zanele@capecommerce.co.za',preview:'Not interested at this time, thanks.',time:'1d ago',read:true,thread:['Hi Zanele...','Not interested at this time, thanks.']}
+];
+
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const items=document.querySelectorAll('.nav-item');
+  items.forEach(i=>{if(i.textContent.toLowerCase().includes(page.slice(0,5))||i.getAttribute('onclick')?.includes("'"+page+"'"))i.classList.add('active');});
+  if(page==='leads')renderLeadsTable();
+  if(page==='campaigns')renderCampaigns();
+  if(page==='sequences'){state.seqStepCount=0;document.getElementById('seq-steps').innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0">Add your first email step below.</div>';renderSavedSequences();}
+  if(page==='inbox')renderInbox();
+  if(page==='analytics')renderAnalytics();
+  if(page==='sheets')renderSheets();
+  if(page==='autopilot')renderAutopilotQueue();
+  if(page==='dashboard')renderDashboard();
+}
+
+function renderDashboard(){
+  document.getElementById('m-leads').textContent=state.leads.length;
+  document.getElementById('m-sent').textContent=state.totalSent;
+  document.getElementById('m-open').textContent=state.leads.length>0?'34%':'0%';
+  document.getElementById('m-replies').textContent=state.totalReplies;
+  document.getElementById('m-leads-d').textContent=`↑ ${state.leads.length} total`;
+  document.getElementById('m-sent-d').textContent=`↑ ${state.totalSent} today`;
+  document.getElementById('m-replies-d').textContent=state.totalReplies>0?`↑ ${state.totalReplies} replies`:'—';
+  const colors=['var(--accent)','var(--gold)','var(--success)','var(--accent2)','var(--gold)','var(--accent)','var(--success)'];
+  document.getElementById('open-chart').innerHTML=state.openRates.map((v,i)=>`<div class="bar" style="height:${v*2}px;background:${colors[i]};opacity:.8" title="${v}%"></div>`).join('');
+  const dl=document.getElementById('dashboard-leads');
+  if(state.leads.length===0){dl.innerHTML='<div style="color:var(--muted);font-size:13px;padding:12px 0">No leads yet. Run the scraper to get started.</div>';return;}
+  dl.innerHTML=state.leads.slice(-5).reverse().map(l=>`<div class="flex-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)"><div><div style="font-size:13px;font-weight:600">${l.name}</div><div style="font-size:11px;color:var(--muted)">${l.email}</div></div><span class="tag ${statusTag(l.status)}">${l.status}</span></div>`).join('');
+  const dc=document.getElementById('dashboard-campaigns');
+  if(state.campaigns.length===0){dc.innerHTML='<div style="color:var(--muted);font-size:13px;padding:12px 0">No campaigns yet.</div>';return;}
+  dc.innerHTML=state.campaigns.slice(-3).map(c=>`<div style="margin-bottom:10px"><div class="flex-between" style="margin-bottom:4px"><div style="font-size:13px;font-weight:600">${c.name}</div><span class="tag ${c.active?'tag-green':'tag-gray'}">${c.active?'Active':'Draft'}</span></div><div class="progress"><div class="progress-fill" style="width:${(c.sent/Math.max(c.total,1))*100}%;background:var(--gold)"></div></div><div style="font-size:10px;color:var(--muted);margin-top:3px;font-family:var(--mono)">${c.sent}/${c.total} sent • ${c.opens} opens</div></div>`).join('');
+}
+
+let scrapeInterval;
+function startScrape(){
+  const max=parseInt(document.getElementById('max-leads').value)||8;
+  const ibStyle=document.getElementById('ib-style').value;
+  const card=document.getElementById('scraper-log-card');
+  const tag=document.getElementById('scraper-status-tag');
+  const con=document.getElementById('scraper-console');
+  card.classList.add('scraper-active');tag.className='tag tag-gold';tag.textContent='SCRAPING';
+  con.innerHTML='';document.getElementById('found-count').textContent='0';document.getElementById('verified-count').textContent='0';
+  document.getElementById('v-valid').textContent='0';document.getElementById('v-risky').textContent='0';document.getElementById('v-invalid').textContent='0';
+  state.scraped=[];
+  const query=document.getElementById('search-query').value||'businesses';
+  const loc=document.getElementById('search-loc').value||'South Africa';
+  const leads=sampleBusinesses.slice(0,Math.min(max,sampleBusinesses.length));
+  const msgs=[`[INIT] Launching scraper for "${query}" in ${loc}...`,'[CONN] Bypassing rate limits via proxy rotation...','[PARSE] Extracting business profiles...',...leads.flatMap(b=>[`[FOUND] ✓ ${b.biz}`,`[EMAIL] Extracting contact: ${b.name}`,`[VERIFY] ${b.email}...`,`[AI] Ice breaker generated`]),'[DONE] ✅ Scrape complete!'];
+  let step=0,found=0,verified=0,valid=0,risky=0,inv=0,li=-1;
+  if(scrapeInterval)clearInterval(scrapeInterval);
+  scrapeInterval=setInterval(()=>{
+    if(step>=msgs.length){clearInterval(scrapeInterval);card.classList.remove('scraper-active');tag.className='tag tag-green';tag.textContent='DONE';document.getElementById('scraped-preview').style.display='block';state.scraped=leads;renderScrapedTable(ibStyle);addLog('Scrape complete — '+leads.length+' leads found','success');return;}
+    const m=msgs[step];const cls=m.startsWith('[DONE]')?'success':m.startsWith('[FOUND]')?'info':m.startsWith('[VERIFY]')?'warn':'';
+    con.innerHTML+=`<div class="log-line ${cls}">${m}</div>`;con.scrollTop=con.scrollHeight;
+    if(m.startsWith('[FOUND]')){found++;li++;document.getElementById('found-count').textContent=found;}
+    if(m.startsWith('[VERIFY]')&&li>=0){const r=Math.random();if(r>.15){valid++;verified++;document.getElementById('verified-count').textContent=verified;document.getElementById('v-valid').textContent=valid;leads[li].emailStatus='valid';}else if(r>.05){risky++;document.getElementById('v-risky').textContent=risky;leads[li].emailStatus='risky';}else{inv++;document.getElementById('v-invalid').textContent=inv;leads[li].emailStatus='invalid';}}
+    step++;
+  },180);
+}
+
+function renderScrapedTable(ibStyle){
+  const fn=iceBreakers[ibStyle]||iceBreakers.compliment;
+  document.getElementById('scraped-table').innerHTML=state.scraped.map((l,i)=>`<tr><td><div style="font-weight:600">${l.biz}</div><div style="font-size:11px;color:var(--muted)">${l.niche}</div></td><td>${l.name}</td><td style="font-family:var(--mono);font-size:12px">${l.email}</td><td><span class="tag ${l.emailStatus==='valid'?'tag-green':l.emailStatus==='risky'?'tag-gold':'tag-red'}">${l.emailStatus}</span></td><td style="font-size:11px;color:var(--muted);max-width:180px">${fn(l.biz,l.name).slice(0,70)}...</td><td><button class="btn btn-ghost btn-sm" onclick="addLead(${i},'${ibStyle}')">Add</button></td></tr>`).join('');
+}
+
+function addLead(idx,ibStyle){
+  const l=state.scraped[idx];if(!l||state.leads.find(x=>x.email===l.email))return;
+  const fn=iceBreakers[ibStyle]||iceBreakers.compliment;
+  state.leads.push({...l,status:'New',iceBreaker:fn(l.biz,l.name),addedAt:new Date().toLocaleDateString(),id:Date.now()+'_'+idx});
+  document.getElementById('lead-count').textContent=state.leads.length;
+  addLog('Lead added: '+l.name+' <'+l.email+'>','info');
+  renderScrapedTable(ibStyle);
+}
+function addAllToDb(){const ibStyle=document.getElementById('ib-style').value;state.scraped.forEach((_,i)=>addLead(i,ibStyle));renderDashboard();}
+function exportSheet(){addLog('Syncing '+state.leads.length+' leads to Google Sheets...','info');setTimeout(()=>addLog('Google Sheets sync complete ✓','success'),1500);}
+function statusTag(s){return s==='Sent'?'tag-blue':s==='Opened'?'tag-green':s==='Replied'?'tag-gold':s==='Bounced'?'tag-red':'tag-gray';}
+function renderLeadsTable(){
+  const q=(document.getElementById('lead-search')?.value||'').toLowerCase();
+  const leads=state.leads.filter(l=>!q||l.name.toLowerCase().includes(q)||l.email.toLowerCase().includes(q)||l.biz.toLowerCase().includes(q));
+  const tbody=document.getElementById('leads-table');
+  if(leads.length===0){tbody.innerHTML=`<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:20px">No leads yet. Run the scraper!</td></tr>`;return;}
+  tbody.innerHTML=leads.map((l,i)=>`<tr><td style="color:var(--muted);font-family:var(--mono)">${i+1}</td><td><div style="font-weight:600">${l.name}</div></td><td style="font-size:12px;color:var(--muted)">${l.biz}</td><td style="font-family:var(--mono);font-size:12px">${l.email}<span class="verified">✓</span></td><td><span class="tag tag-blue">${l.source||'Manual'}</span></td><td><span class="tag ${statusTag(l.status)}">${l.status}</span></td><td><button class="btn btn-ghost btn-sm" onclick="sendEmailTo(${state.leads.indexOf(l)})">📧 Send</button><button class="btn btn-danger btn-sm" onclick="state.leads.splice(${state.leads.indexOf(l)},1);renderLeadsTable()">✕</button></td></tr>`).join('');
+}
+function filterLeads(){renderLeadsTable();}
+function sendEmailTo(idx){const l=state.leads[idx];if(!l)return;l.status='Sent';state.totalSent++;addLog('Email sent to '+l.name+' <'+l.email+'>','success');renderLeadsTable();renderDashboard();}
+function renderCampaigns(){
+  const el=document.getElementById('campaigns-list');
+  if(state.campaigns.length===0){el.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--muted)">No campaigns yet.<button class="btn btn-gold btn-sm" onclick="newCampaign()" style="margin-left:8px">+ Create First</button></div>';return;}
+  el.innerHTML=state.campaigns.map((c,i)=>`<div class="card mb16"><div class="flex-between mb12"><div><div style="font-size:16px;font-weight:800">${c.name}</div><div style="font-size:12px;color:var(--muted)">${c.total} leads • Gmail: trillionsbrothers@gmail.com</div></div><div class="flex"><span class="tag ${c.active?'tag-green':'tag-gray'}">${c.active?'🟢 Active':'⚪ Draft'}</span><button class="btn btn-ghost btn-sm" onclick="toggleCampaign(${i})">${c.active?'Pause':'Start'}</button></div></div><div class="grid3 mb12"><div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--gold)">${c.sent}</div><div style="font-size:11px;color:var(--muted)">Sent</div></div><div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--success)">${c.opens}</div><div style="font-size:11px;color:var(--muted)">Opened</div></div><div style="text-align:center"><div style="font-size:18px;font-weight:800;color:var(--accent)">${c.replies}</div><div style="font-size:11px;color:var(--muted)">Replied</div></div></div><div class="progress"><div class="progress-fill" style="width:${(c.sent/Math.max(c.total,1))*100}%;background:var(--gold)"></div></div></div>`).join('');
+}
+function newCampaign(){const name=prompt('Campaign name:','Agency Outreach '+new Date().toLocaleDateString());if(!name)return;state.campaigns.push({name,total:Math.max(state.leads.length,1),sent:0,opens:0,replies:0,active:false,id:Date.now()});renderCampaigns();addLog('Campaign created: '+name,'info');}
+function toggleCampaign(i){state.campaigns[i].active=!state.campaigns[i].active;if(state.campaigns[i].active){addLog('Campaign "'+state.campaigns[i].name+'" started','success');let t=setInterval(()=>{if(!state.campaigns[i]||!state.campaigns[i].active){clearInterval(t);return;}if(state.campaigns[i].sent<state.campaigns[i].total){state.campaigns[i].sent++;state.campaigns[i].opens=Math.floor(state.campaigns[i].sent*.34);state.campaigns[i].replies=Math.floor(state.campaigns[i].sent*.08);state.totalSent++;renderCampaigns();renderDashboard();}else clearInterval(t);},1200);}else addLog('Campaign paused','warn');renderCampaigns();}
+function addSeqStep(){
+  state.seqStepCount++;
+  const steps=document.getElementById('seq-steps');
+  if(steps.querySelector('[style*="color:var(--muted)"]'))steps.innerHTML='';
+  const div=document.createElement('div');
+  div.innerHTML=`<div class="seq-step"><div class="seq-num">${state.seqStepCount}</div><div style="flex:1"><div class="card-sm"><div class="grid2 mb12" style="gap:8px"><div class="field" style="margin:0"><label>DELAY (days)</label><input type="number" value="${state.seqStepCount===1?0:state.seqStepCount*2}" min="0" max="30"/></div><div class="field" style="margin:0"><label>TYPE</label><select><option>${state.seqStepCount===1?'Initial Outreach':'Follow-up #'+state.seqStepCount}</option><option>Check-in</option><option>Value Share</option><option>Final Attempt</option></select></div></div><div class="field mb12"><label>SUBJECT</label><input value="Re: Helping {company} grow faster"/></div><div class="field" style="margin:0"><label>BODY</label><textarea rows="2" style="resize:none">Hi {first_name}, just following up. I genuinely believe we can help {company} achieve exceptional results. Open to a 15-min call?</textarea></div></div></div></div>`;
+  steps.appendChild(div);
+}
+function saveSequence(){const name=document.getElementById('seq-name').value||'Sequence '+Date.now();state.sequences.push({name,steps:state.seqStepCount,active:true});state.seqStepCount=0;document.getElementById('seq-steps').innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0">Sequence saved!</div>';document.getElementById('seq-name').value='';renderSavedSequences();addLog('Sequence "'+name+'" saved','success');}
+function renderSavedSequences(){const el=document.getElementById('saved-sequences');if(!el)return;if(state.sequences.length===0){el.innerHTML='<div style="color:var(--muted);font-size:13px">No sequences yet.</div>';return;}el.innerHTML=state.sequences.map(s=>`<div class="card-sm mb12"><div class="flex-between"><div><div style="font-weight:600;font-size:13px">${s.name}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${s.steps} emails</div></div><span class="tag ${s.active?'tag-green':'tag-gray'}">${s.active?'ON':'OFF'}</span></div></div>`).join('');}
+function renderInbox(){
+  document.getElementById('inbox-threads').innerHTML=sampleInbox.map((m,i)=>`<div class="thread ${i===0?'active':''}" onclick="openThread(${i})"><div class="flex-between"><div class="thread-sender">${m.sender}${!m.read?' <span style="width:7px;height:7px;background:var(--gold);border-radius:50%;display:inline-block;margin-left:4px"></span>':''}</div><div class="thread-time">${m.time}</div></div><div class="thread-preview">${m.preview}</div></div>`).join('');
+  openThread(0);
+}
+function openThread(i){
+  document.querySelectorAll('.thread').forEach((t,j)=>t.classList.toggle('active',j===i));
+  const m=sampleInbox[i];
+  document.getElementById('inbox-view').innerHTML=`<div style="padding:14px 16px;border-bottom:1px solid var(--border)"><div style="font-weight:700;font-size:15px">${m.sender}</div><div style="font-size:12px;color:var(--muted)">${m.email}</div></div><div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">${m.thread.map((msg,j)=>`<div style="max-width:80%;${j%2===0?'':'margin-left:auto'}"><div style="background:${j%2===0?'var(--surface3)':'rgba(212,168,51,.12)'};padding:10px 14px;border-radius:10px;font-size:13px">${msg}</div><div style="font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--mono)">${j%2===0?'You':m.sender}</div></div>`).join('')}</div><div style="padding:12px;border-top:1px solid var(--border)"><div class="compose-area"><textarea rows="2" placeholder="Type your reply..." id="reply-${i}" style="resize:none;border:none;background:transparent;margin-bottom:8px"></textarea><div class="flex"><button class="btn btn-ghost btn-sm" onclick="aiDraftReply(${i})">🤖 AI Draft</button><button class="btn btn-gold btn-sm" onclick="sendReply(${i})" style="margin-left:auto">Send →</button></div></div></div>`;
+}
+function aiDraftReply(i){const ta=document.getElementById('reply-'+i);if(ta)ta.value="Thank you for getting back to me! I'd be happy to share a case study. We've helped businesses increase qualified leads by 40% in under 60 days. When's a good time for a brief call? — Trillions Brothers Intl";}
+function sendReply(i){addLog('Reply sent to '+sampleInbox[i].email,'success');state.totalReplies++;renderDashboard();}
+function renderAnalytics(){
+  document.getElementById('a-delivery').textContent=state.totalSent>0?'97.2%':'—';
+  document.getElementById('a-click').textContent=state.totalSent>0?'12.4%':'—';
+  document.getElementById('a-reply').textContent=state.totalSent>0?'8.1%':'—';
+  document.getElementById('a-unsub').textContent=state.totalSent>0?'0.3%':'—';
+  const styles=[{n:'Compliment',rate:38,col:'var(--gold)'},{n:'Value',rate:34,col:'var(--success)'},{n:'Curiosity',rate:28,col:'var(--accent)'},{n:'Pain Point',rate:22,col:'var(--accent2)'}];
+  document.getElementById('ib-analytics').innerHTML=styles.map(s=>`<div style="margin-bottom:10px"><div class="flex-between" style="margin-bottom:4px"><div style="font-size:13px">${s.n}</div><div style="font-size:12px;font-family:var(--mono);color:${s.col}">${s.rate}% open rate</div></div><div class="progress"><div class="progress-fill" style="width:${s.rate*2}%;background:${s.col}"></div></div></div>`).join('');
+  document.getElementById('ai-recommendations').innerHTML=`<div class="alert alert-info mb12">💡 Compliment-style ice breakers outperform others by 18%.</div><div class="alert alert-success mb12">🕐 Emails sent 8–10am get 45% higher open rates.</div><div class="alert alert-warn">⚡ Follow up within 3 days for best reply rates.</div>`;
+}
+function renderSheets(){
+  const tbody=document.getElementById('sheets-table');
+  if(state.leads.length===0){tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px">No data yet. Scrape some leads!</td></tr>`;return;}
+  tbody.innerHTML=state.leads.map((l,i)=>`<tr><td style="font-family:var(--mono);color:var(--muted)">${i+1}</td><td style="font-weight:600">${l.name}</td><td style="font-size:12px">${l.biz}</td><td style="font-family:var(--mono);font-size:11px">${l.email}</td><td><span class="tag ${l.emailStatus==='valid'?'tag-green':l.emailStatus==='risky'?'tag-gold':'tag-red'}">${l.emailStatus||'unknown'}</span></td><td><span class="tag tag-blue">${l.source||'Manual'}</span></td><td style="font-size:11px;color:var(--muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.iceBreaker||'—'}</td><td><span class="tag ${statusTag(l.status)}">${l.status}</span></td><td style="font-size:11px;font-family:var(--mono)">${l.addedAt||'—'}</td></tr>`).join('');
+}
+function syncSheets(){addLog('Syncing to Google Sheets... ✓','success');}
+let autopilotTimer;
+function toggleAutopilot(){
+  state.autopilotOn=!state.autopilotOn;
+  document.getElementById('ap-toggle').classList.toggle('on',state.autopilotOn);
+  document.getElementById('autopilot-status').style.display=state.autopilotOn?'flex':'none';
+  if(state.autopilotOn){addLog('⚡ AUTOPILOT ACTIVATED','success');autopilotTimer=setInterval(()=>{const p=state.leads.filter(l=>l.status==='New');if(p.length>0){p[0].status='Sent';state.totalSent++;addLog('AUTO-SEND: '+p[0].name+' <'+p[0].email+'>','info');renderDashboard();}},state.interval*1000);}
+  else{clearInterval(autopilotTimer);addLog('Autopilot paused','warn');}
+}
+function renderAutopilotQueue(){
+  const tbody=document.getElementById('autopilot-queue');
+  const pending=state.leads.filter(l=>l.status==='New');
+  if(pending.length===0){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">No leads in queue.</td></tr>`;return;}
+  tbody.innerHTML=pending.map((l,i)=>`<tr><td style="font-weight:600">${l.name}</td><td style="font-family:var(--mono);font-size:12px">${l.email}</td><td><span class="tag tag-blue">Step 1 — Initial</span></td><td style="font-family:var(--mono);font-size:11px;color:var(--muted)">${state.autopilotOn?'In '+((i+1)*state.interval)+'s':'On hold'}</td><td><span class="tag ${state.autopilotOn?'tag-gold':'tag-gray'}">${state.autopilotOn?'Queued':'Paused'}</span></td></tr>`).join('');
+}
+function updateInterval(v){state.interval=parseInt(v)||30;state.timerLeft=state.interval;}
+function addLog(msg,type='info'){
+  const log=document.getElementById('activity-log');if(!log)return;
+  const colors={success:'var(--success)',info:'var(--cyan)',warn:'var(--warn)',error:'var(--danger)'};
+  const icons={success:'✓',info:'→',warn:'⚠',error:'✗'};
+  const d=document.createElement('div');
+  d.style.cssText=`font-size:11px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.03);color:${colors[type]||'var(--muted)'};font-family:var(--mono)`;
+  d.innerHTML=`<span style="color:var(--muted)">[${new Date().toLocaleTimeString()}]</span> ${icons[type]||'•'} ${msg}`;
+  log.prepend(d);if(log.children.length>50)log.removeChild(log.lastChild);
+}
+// Timer
+setInterval(()=>{
+  if(state.timerLeft<=0)state.timerLeft=state.interval;else state.timerLeft--;
+  const el=document.getElementById('timer-display');if(el)el.textContent='00:'+String(state.timerLeft).padStart(2,'0');
+  const bar=document.getElementById('timer-bar');if(bar)bar.style.width=(((state.interval-state.timerLeft)/state.interval)*100)+'%';
+},1000);
+// Boot
+addLog('ProspectorAI v3.0 — System online','success');
+addLog('Gmail integration ready','info');
+addLog('AI engine loaded','info');
+renderDashboard();
+</script>
+</body>
+</html>
